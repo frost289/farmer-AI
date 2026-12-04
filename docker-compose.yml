@@ -69,6 +69,7 @@ services:
     ports: ['5173:5173']
     environment:
       VITE_API_URL: /api/v1
+      VITE_API_PROXY_TARGET: http://api:4000
     depends_on: [api]
 
   # Later phase (Chichewa speech). Start with: docker compose --profile later up speech
