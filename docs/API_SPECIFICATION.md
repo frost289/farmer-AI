@@ -97,9 +97,13 @@ While not `completed`/`failed`, `result` is `null`. The web app polls every 2 se
 Response `data`: `{ "answer": "...", "language": "en", "language_fallback": false }`. `language` is the actual response language; `language_fallback` is true when English is returned for a Chichewa request.
 
 `GET /planting-readiness?farm_id=uuid&crop=maize` (uses the authenticated user's saved language preference for generated text).
+
+Planting readiness is evidence-gated. Until reviewed crop-specific agronomic evidence is available, the service returns `verdict: "wait"`, `soil_moisture: "unknown"`, and `confidence: 0.2`; a seven-day weather forecast alone does not establish field soil moisture or planting readiness. `rain_onset_date` is optional and identifies the first forecast day with daily rainfall of at least 10 mm. It is an informational weather marker only, not a planting recommendation threshold.
+
 ```json
-{ "data": { "verdict": "wait", "reason": "Rains not yet established", "rain_onset_date": "2026-11-28",
-  "soil_moisture": "dry", "confidence": 0.8, "language": "en", "language_fallback": false } }
+{ "data": { "verdict": "wait", "reason": "FarmAI is preparing reviewed planting guidance for Maize. The current seven-day forecast is general weather information, not a crop-specific planting recommendation. Ask an extension officer before making a planting decision.",
+  "rain_onset_date": "2026-11-28", "soil_moisture": "unknown", "confidence": 0.2,
+  "language": "en", "language_fallback": false } }
 ```
 
 `GET /recommendations/crops?farm_id=uuid` (uses the authenticated user's saved language preference for generated text).

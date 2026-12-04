@@ -120,8 +120,31 @@ def test_planting_readiness_does_not_invent_crop_specific_thresholds():
         assert "not a crop-specific planting recommendation" in body["reason"]
         assert body["confidence"] == 0.2
         assert body["soil_moisture"] == "unknown"
+        assert body["rain_onset_date"] == "2026-11-24"
         assert body["language"] == "en"
         assert body["language_fallback"] is False
+
+
+def test_unsupported_crop_without_forecast_uses_conservative_response():
+    response = client.post(
+        "/ai/v1/advisory/planting-readiness",
+        headers=H,
+        json={
+            "crop": "not_a_crop",
+            "language": "ny",
+            "location": {"lat": -13.9, "lng": 33.7},
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["verdict"] == "wait"
+    assert "does not yet have a reviewed planting profile" in body["reason"]
+    assert body["rain_onset_date"] is None
+    assert body["soil_moisture"] == "unknown"
+    assert body["confidence"] == 0.2
+    assert body["language"] == "en"
+    assert body["language_fallback"] is True
 
 
 def test_planting_and_recommend_language_metadata():
@@ -137,6 +160,10 @@ def test_planting_and_recommend_language_metadata():
             "weather": weather,
         },
     )
+    assert p_ny.status_code == 200
+    assert p_ny.json()["verdict"] == "wait"
+    assert p_ny.json()["soil_moisture"] == "unknown"
+    assert p_ny.json()["confidence"] == 0.2
     assert p_ny.json()["language"] == "en"
     assert p_ny.json()["language_fallback"] is True
 
