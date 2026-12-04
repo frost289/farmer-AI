@@ -841,7 +841,7 @@ components:
       enum: [plant, wait, not_recommended]
     SoilMoisture:
       type: string
-      enum: [dry, adequate, wet]
+      enum: [dry, adequate, wet, unknown]
     PlantingStatus:
       type: string
       enum: [planned, planted, growing, harvested, failed]
@@ -975,12 +975,36 @@ components:
 
     PlantingReadiness:
       type: object
+      description: |
+        Planting advice is evidence-gated. Until reviewed crop-specific evidence is available,
+        the service returns wait, unknown soil moisture, and confidence 0.2. Forecast rain
+        alone does not establish field soil moisture or planting readiness.
       properties:
-        verdict: { $ref: '#/components/schemas/PlantingVerdict' }
+        verdict:
+          allOf:
+            - { $ref: '#/components/schemas/PlantingVerdict' }
+          description: The evidence-gated service currently returns wait.
         reason: { type: string }
-        rain_onset_date: { type: string, format: date, nullable: true }
-        soil_moisture: { $ref: '#/components/schemas/SoilMoisture' }
-        confidence: { type: number, minimum: 0, maximum: 1 }
+        rain_onset_date:
+          type: string
+          format: date
+          nullable: true
+          description: >
+            First forecast date with daily rainfall of at least 10 mm. Informational
+            weather metadata only; this is not a planting recommendation threshold.
+        soil_moisture:
+          allOf:
+            - { $ref: '#/components/schemas/SoilMoisture' }
+          description: Unknown when no field soil-moisture measurement is available.
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: The current evidence-gated response uses 0.2 confidence.
+        language: { $ref: '#/components/schemas/Language' }
+        language_fallback:
+          type: boolean
+          description: True when a Chichewa request is returned in English.
 
     CropRecommendation:
       type: object

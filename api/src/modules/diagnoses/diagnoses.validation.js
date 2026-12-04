@@ -6,11 +6,11 @@ const emptyToUndefined = (v) => (typeof v === 'string' && v.trim() === '' ? unde
 
 // Multipart fields arrive as strings; empty strings mean "not provided".
 export const createDiagnosisSchema = z.object({
-  farm_id: z.string().uuid(),
+  farm_id: z.guid(),
   crop: z.preprocess(emptyToUndefined, cropSchema.optional()),
   symptoms: z.preprocess(emptyToUndefined, z.string().trim().max(LIMITS.symptomsMax).optional()),
 });
 
 export const listDiagnosesSchema = paginationSchema.extend({
-  farm_id: z.string().uuid().optional(),
+  farm_id: z.guid().optional(),
 });
