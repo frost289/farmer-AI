@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { logger } from '../config/logger.js';
 import { ApiError } from '../utils/ApiError.js';
 
 class AiHttpError extends Error {
@@ -43,6 +44,14 @@ export async function aiRequest({ baseUrl, path, method = 'POST', ...opts }) {
       return await attempt(args);
     }
   } catch (err) {
+    // Shows the real reason in the Render logs (the user only sees the friendly message).
+    logger.warn('AI call failed', {
+      url,
+      status: err.status,
+      error: err.message,
+      cause: err.cause?.code || err.cause?.message,
+      body: err.body,
+    });
     if (err.name === 'AbortError') {
       throw new ApiError(504, 'AI_TIMEOUT', 'The AI service took too long. Please try again.');
     }
