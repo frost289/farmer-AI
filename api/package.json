@@ -5,12 +5,12 @@
   "type": "module",
   "description": "FarmAI Node.js + Express API",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "start": "node --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=3000 server.js",
+    "dev": "node --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=3000 --watch server.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "migrate": "node db/migrate.js",
-    "seed": "node db/seed.js",
+    "migrate": "node --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=3000 db/migrate.js",
+    "seed": "node --dns-result-order=ipv4first --network-family-autoselection-attempt-timeout=3000 db/seed.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "engines": { "node": ">=20" },
